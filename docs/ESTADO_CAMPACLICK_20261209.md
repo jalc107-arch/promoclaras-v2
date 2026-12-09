@@ -1,0 +1,30 @@
+# CampaClick — seguimiento técnico, 9 de diciembre de 2026
+
+Este documento es un punto de partida para desarrollo aislado, NO una declaración de autorización para modificar producción. Ante discrepancias, verificar código, despliegues y datos reales; la fuente vigente prima sobre este documento.
+
+## Estado observado (consultas de solo lectura)
+- Repositorio: `jalc107-arch/promoclaras-v2` (público). Rama `main` commit `9b62200b2d909371bd7feab1f4796793ed84e72e`; GitHub informó `protected:false`.
+- Railway producción `promoclaras-v2`: último deployment `04397c51-e74d-4772-a246-ec725f1d0ede`, `SUCCESS`, desde `main`.
+- Supabase producción `vrmctjgxvjyxepaefxzu`: `ACTIVE_HEALTHY`.
+- Rama de Sinuano/staging `feature/sinuano-admin-staging-20261017` commit `ac57ad39a8cf4d87a0f309141e8924f7f6924165`, Railway staging `15df6020-bbc7-4677-8228-346499450a7a` `SUCCESS`.
+- Supabase staging `xooxbkawxrdvlvbvkvjy`: `INACTIVE` a esta fecha; no restaurar automáticamente sin evaluar costo/autorización.
+- Producción: 503 órdenes históricas; últimos 30 días 5 nuevas, 4 pagadas con códigos activos y bandera WhatsApp=true, 1 failed sin códigos. 0 pagadas sin códigos activos en últimos 30 días. Dos casos antiguos con `payments.approved` y orden no `paid` requieren clasificación individual.
+- Campaña Navidad Millonaria 2026: activa, pública, fecha de sorteo `2026-12-26`, precio COP 20.000 por código, 53 tickets vendidos, 947 disponibles, comisión 5%. `referral_program_enabled=true` aunque se decidió quitar referidos. No cambiar fecha ni referencias comerciales sin verificar términos difundidos y compras existentes.
+- Producción tiene `body-parser 1.20.8` en package-lock; staging ya usa 1.20.9; corrección de CVE-2026-111181 / GHSA-27r3-jxmh-p828 pendiente de propuesta aislada y despliegue autorizado.
+- Logs Railway detectaron el 30 de noviembre `SyntaxError: Unexpected token '<', '<!DOCTYPE' is not valid JSON`, causa todavía sin demostrar.
+- Wompi producción recibe pagos reales para campañas tradicionales; no reconfigurar, no cambiar secretos ni comisión 5%, ni reintentar cobros.
+
+## Continuación autorizada solo en desarrollo
+La rama de trabajo segura es `dev/campaclick-integral-20261209`, creada desde la rama de staging. No fusionar con `main`, no modificar la rama conectada a Railway ni tocar producción sin autorización separada.
+1. Diagnosticar parser HTML/JSON en rutas de pagos y revisar control de tipos, timeouts, códigos 4xx/5xx; preparar pruebas de regresión.
+2. Preparar parche de dependencia `body-parser` sobre versión/producto realmente vigente y pruebas contra campañas tradicionales. No desplegar producción sin aprobación.
+3. Revisar estados `paid/failed`, tickets activos, conciliación aprobados sin asignación y reenvíos WhatsApp; diseñar alarma idempotente.
+4. Auditar seguridad: repo público, protección de `main`, controles RLS/funciones, exposición de secretos, registros y rotación planificada; no revelar valores sensibles.
+5. Revisar interfaz/DB de referidos y las condiciones publicadas de Navidad Millonaria; no hacer cambios comerciales en producción.
+6. Mantener Sinuano en régimen de preparación/pruebas; calendario de 28-31 días, premio mayor excluyente, controles administrativos y prohibición de ventas hasta respaldo regulatorio y del procesador específico.
+7. Ejecutar tests CI en desarrollo, documentar fallos y decisiones. No atribuir 'verificado funcionalmente' a pruebas solo locales.
+
+## Límites
+- Ninguna modificación de `main`, Railway producción, Supabase producción, eventos/pagos reales, Sinuano comercial o FuerzaMarket.
+- No incurrir gastos, reactivar proyectos inactivos, desplegar staging o rotar credenciales sin aprobación.
+- Registrar cada commit con pruebas, SHA y riesgos.
