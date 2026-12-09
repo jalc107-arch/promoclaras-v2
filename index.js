@@ -39,6 +39,7 @@ import {
 } from "./services/wompiPaymentStateService.js";
 import { shouldReconcileVerifiedApprovedPayment, shouldResendVerifiedOrderWhatsApp } from "./services/wompiApprovedReconciliation.js";
 import { buildTicketAvailability } from "./services/ticketAvailabilityService.js";
+import { readWompiTransactionResponse } from "./services/wompiResponseReader.js";
 
 const app = express();
 
@@ -13659,7 +13660,7 @@ app.get("/cuotas/:publicToken", async (req, res) => {
         `${wompiBaseUrl}/transactions/${encodeURIComponent(wompiTransactionId)}`,
         { headers: { Authorization: `Bearer ${WOMPI_PRIVATE_KEY}` } }
       );
-      const wompiJson = await wompiResponse.json();
+      const wompiJson = await readWompiTransactionResponse(wompiResponse);
       const transaction = wompiJson?.data;
       const reference = String(transaction?.reference || "");
 
@@ -13972,7 +13973,7 @@ if (wompiTransactionId) {
     }
   });
 
-  const wompiJson = await wompiResponse.json();
+  const wompiJson = await readWompiTransactionResponse(wompiResponse);
   const transaction = wompiJson?.data;
   const transactionStatus = transaction?.status;
 
