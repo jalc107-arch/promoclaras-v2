@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - feature/sinuano-admin-staging-20261017
+      - dev/campaclick-integral-20261209
   workflow_dispatch:
 permissions:
   contents: read
@@ -30,7 +31,7 @@ jobs:
           node --check services/dailyDayPrizeAdmin.mjs
           node --check services/sinuanoAccess.mjs
       - name: Pruebas locales sin acceso a Supabase ni Wompi
-        run: node --test test/*.mjs test/*.cjs
+        run: node --test test/*.mjs test/*.cjs test/*.js tests/*.js
   postgres-reconciliation:
     runs-on: ubuntu-latest
     timeout-minutes: 10
