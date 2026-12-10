@@ -29,3 +29,8 @@ La rama de trabajo segura es `dev/campaclick-integral-20261209`, creada desde la
 - Ninguna modificación de `main`, Railway producción, Supabase producción, eventos/pagos reales, Sinuano comercial o FuerzaMarket.
 - No incurrir gastos, reactivar proyectos inactivos, desplegar staging o rotar credenciales sin aprobación.
 - Registrar cada commit con pruebas, SHA y riesgos.
+
+## Seguimiento 9 de diciembre, 21:45 Colombia
+- GitHub: base dev `3cf22b9`, main `9b62200` sin cambios. Supabase producción saludable y staging INACTIVE. Ninguna de las dos cuentas Railway listó proyectos con nombre Promo/Campa; despliegue no confirmado.
+- Corrección aislada: recuperación histórica de noviembre reutiliza lector Wompi validado, sin alterar comprobaciones de identidad, importe, moneda o estado. Commit `e6208413a755937de1a0a1c16f49f5767e4f0aa8`. CI pendiente de resultado al registrar. No se ejecutó recuperación ni pago real.
+- Riesgo pendiente: recuperación histórica se invoca al arranque y puede procesar referidos; requiere revisión antes de cualquier despliegue. Fecha oficial 26 de diciembre confirmada previamente. Referidos, dependencia productiva y causa de HTML/JSON pendientes de verificación productiva.
