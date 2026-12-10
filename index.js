@@ -17694,7 +17694,7 @@ async function reconcileVerifiedNovember13Payments() {
         console.error("Wompi recovery provider check failed", ref, response.status);
         continue;
       }
-      const data = (await response.json())?.data;
+      const data = (await readWompiTransactionResponse(response)).data;
       if (!data || String(data.id || "") !== txnId ||
           String(data.status || "") !== "APPROVED" ||
           String(data.reference || "") !== String(payment.external_reference || "") ||
