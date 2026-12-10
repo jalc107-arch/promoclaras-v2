@@ -13,3 +13,11 @@ test("reject local-only paid status without exact provider transaction",()=>{
   assert.equal(verify({...payment,status:"pending"}),false);
   assert.equal(verify({...payment,provider:"manual"}),false);
 });
+
+import { readFileSync } from "node:fs";
+test("historical November recovery is not invoked automatically at startup", () => {
+  const source = readFileSync(new URL("../index.js", import.meta.url), "utf8");
+  const calls = source.match(/\breconcileVerifiedNovember13Payments\s*\(/g) || [];
+  assert.equal(calls.length, 1, "only the historical function declaration may remain");
+  assert.match(source, /async function reconcileVerifiedNovember13Payments\s*\(/);
+});
