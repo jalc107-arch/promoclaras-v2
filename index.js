@@ -17728,11 +17728,8 @@ app.listen(PORT, "0.0.0.0", () => {
   console.log(`Servidor corriendo en puerto ${PORT}`);
 });
 
-setTimeout(() => {
-  reconcileVerifiedNovember13Payments().catch(error => {
-    console.error("November 13 verified recovery failed", String(error?.message || error).slice(0,200));
-  });
-}, 15000).unref();
+// Historical November 13 recovery is intentionally not scheduled at startup.
+// Any replay requires a separately reviewed, explicitly authorized procedure.
 
 const installmentReminderInterval = setInterval(() => {
   processInstallmentReminders().catch(error => {
