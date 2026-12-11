@@ -13366,7 +13366,7 @@ if (activeTicketsCount === 0) {
     throw new Error("La orden presenta códigos incompletos. Contacta soporte para validación.");
   }
 
-  await supabase
+  const { error: paidOrderUpdateError } = await supabase
     .from("orders")
     .update({
       payment_status: "paid",
@@ -13378,6 +13378,8 @@ if (activeTicketsCount === 0) {
       archive_reason: null
     })
     .eq("id", orderId);
+
+  if (paidOrderUpdateError) throw paidOrderUpdateError;
 
   const counters = await reconcileCampaignCounters(orderData.rifa_id);
 
