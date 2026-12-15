@@ -55,3 +55,28 @@ test('Only private immutable staging draft SQL, no Wompi or official result chan
  assert.match(sql,/TO service_role/);
  assert.doesNotMatch(sql,/UPDATE public\.(rifas|campaign_daily_draws|orders|payments|tickets)/i);
 });
+test('Daily cash accepts Colombian thousands with or without grouping',async()=>{
+ for(const [amount,expected] of [['110.000',110000],['110000',110000],['12.500.000',12500000],['999.999.999.999',999999999999]]){
+  const before=calls.length;
+  assert.equal((await post({amount})).code,303);
+  assert.equal(calls.length,before+1);
+  assert.equal(calls.at(-1).args.p_cash_amount,expected);
+ }
+});
+test('Optional estimated unit cost preserves missing, zero, and Colombian grouping',async()=>{
+ for(const [unit_cost,expected] of [['',null],['0',0],['12.500.000',12500000]]){
+  const before=calls.length;
+  assert.equal((await post({kind:'physical',amount:'',quantity:'2',unit_cost})).code,303);
+  assert.equal(calls.length,before+1);
+  assert.equal(calls.at(-1).args.p_estimated_unit_cost,expected);
+ }
+});
+test('Invalid daily monetary input is identified without touching the database',async()=>{
+ const before=calls.length;
+ for(const amount of ['110.00','1.000.00','110,000','1e5','1.000.000.000.000']){
+  const r=await post({amount});assert.equal(r.code,400);assert.match(r.value,/Monto COP/);
+ }
+ const r=await post({kind:'physical',amount:'',quantity:'2',unit_cost:'12.50.000'});
+ assert.equal(r.code,400);assert.match(r.value,/Costo estimado/);
+ assert.equal(calls.length,before);
+});

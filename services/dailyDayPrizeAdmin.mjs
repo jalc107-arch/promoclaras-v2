@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import {normalizeCopDraftAmount} from './normalizeCopDraftAmount.mjs';
 import {buildMonthlyDraftSchedule} from './dailyDrawSimulation.mjs';
 import {DAILY_PROVIDER,IS_DAILY_COMMERCIALLY_ENABLED} from './sinuanoAccess.mjs';
 const UUID=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
@@ -71,9 +72,9 @@ export function registerDailyDayPrizeAdminRoutes(app,{supabase,escapeHtml}){
     +'<label>Hasta (inclusive)<input type="date" name="end" min="'+esc(first)+'" max="'+esc(penultimate)+'" value="'+esc(first)+'" required></label>'
     +'<label>Tipo de premio<select name="kind"><option value="money">Dinero</option><option value="physical">Bien / especie</option></select></label>'
     +'<label>Descripción<textarea name="description" minlength="12" maxlength="800" required></textarea></label>'
-    +'<label>Monto COP (solo dinero)<input name="amount" inputmode="numeric"></label>'
+    +'<label>Monto COP (solo dinero)<input name="amount" placeholder="Ej. 110.000"></label>'
     +'<label>Cantidad (solo especie)<input name="quantity" inputmode="numeric"></label>'
-    +'<label>Costo estimado por unidad COP (opcional, solo especie)<input name="unit_cost" inputmode="numeric"></label>'
+    +'<label>Costo estimado por unidad COP (opcional, solo especie)<input name="unit_cost" placeholder="Ej. 110.000"></label>'
     +'<button>Guardar borradores de las fechas elegidas</button>'
     +'<p>Para modificar un premio, guarde una nueva revisión de esa fecha. La anterior queda en auditoría.</p></form>'
     :'<p>Edición bloqueada porque la campaña no está en estado de preparación segura.</p>';
@@ -93,9 +94,14 @@ export function registerDailyDayPrizeAdminRoutes(app,{supabase,escapeHtml}){
   const plan=String(req.body?.monthly_plan_id??''),nonce=String(req.body?.request_id??'');
   const kind=String(req.body?.kind??''),description=String(req.body?.description??'').trim();
   const rawAmount=String(req.body?.amount??'').trim(),rawQty=String(req.body?.quantity??'').trim(),rawCost=String(req.body?.unit_cost??'').trim();
-  const amount=MONEY.test(rawAmount)?Number(rawAmount):null;
+  const normalizedAmount=normalizeCopDraftAmount(rawAmount),normalizedCost=normalizeCopDraftAmount(rawCost);
+  const amount=MONEY.test(normalizedAmount)?Number(normalizedAmount):null;
   const quantity=/^[1-9]\d{0,5}$/.test(rawQty)?Number(rawQty):null;
-  const cost=/^\d{1,12}$/.test(rawCost)?Number(rawCost):null;
+  const cost=/^\d{1,12}$/.test(normalizedCost)?Number(normalizedCost):null;
+  if(kind==='money'&&rawAmount&&amount===null)
+   return res.status(400).send('Monto COP: escriba un valor entero mayor que cero, por ejemplo 110000 o 110.000.');
+  if(kind==='physical'&&rawCost&&cost===null)
+   return res.status(400).send('Costo estimado por unidad: escriba un valor entero en COP, por ejemplo 110000 o 110.000, o déjelo vacío.');
   if(!UUID.test(plan)||!UUID.test(nonce)||!validDate(start)||!validDate(end)
     ||start<days[0].draw_date||end>=days.at(-1).draw_date||start>end
     ||description.length<12||description.length>800||

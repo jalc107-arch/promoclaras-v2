@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import {normalizeCopDraftAmount} from './normalizeCopDraftAmount.mjs';
 import {IS_DAILY_COMMERCIALLY_ENABLED} from './sinuanoAccess.mjs';
 const ID=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const actor=req=>crypto.createHash('sha256').update(String(req.sessionID||'')).digest('hex');
@@ -17,7 +18,10 @@ export function registerDailyMonthlyDraftRoutes(app,{supabase}){
       Number(yr)<2026||Number(yr)>2100)return res.status(400).send('Mes o campaña inválidos');
    const kind=rawKind||null;
    if(![null,'money','physical'].includes(kind))return res.status(400).send('Tipo inválido');
-   const amount=rawAmount&&/^[1-9]\d{0,11}(?:\.\d{1,2})?$/.test(rawAmount)?Number(rawAmount):null;
+   const normalizedAmount=normalizeCopDraftAmount(rawAmount);
+   const amount=/^[1-9]\d{0,11}(?:\.\d{1,2})?$/.test(normalizedAmount)?Number(normalizedAmount):null;
+   if(kind==='money'&&rawAmount&&amount===null)
+    return res.status(400).send('Monto COP inválido. Ejemplo para pesos enteros: 110000 o 110.000.');
    const quantity=rawQuantity&&/^[1-9]\d{0,5}$/.test(rawQuantity)?Number(rawQuantity):null;
    if(!((kind===null&&!description&&!rawAmount&&!rawQuantity)
       ||(kind==='money'&&description.length>=12&&description.length<=800&&amount>0&&!rawQuantity)

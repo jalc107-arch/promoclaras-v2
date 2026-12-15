@@ -44,7 +44,7 @@ export function registerDailyMonthlyPreviewRoutes(app,{supabase,escapeHtml}){
       +'<label>Una sola opción para el premio mayor<select name="major_kind">'
       +'<option value="">Pendiente de decidir</option><option value="money">En dinero</option><option value="physical">En especie</option></select></label>'
       +'<label>Descripción del premio mayor<input name="description" maxlength="800" placeholder="Si se elige dinero o especie"></label>'
-      +'<label>Monto COP (solo si es dinero)<input name="amount" inputmode="decimal"></label>'
+      +'<label>Monto COP (solo si es dinero)<input name="amount" placeholder="Ej. 12.500.000"></label>'
       +'<label>Cantidad (solo si es especie)<input name="quantity" type="number" min="1"></label>'
       +'<button>Guardar únicamente como borrador</button></form>':
       '<p class="warn">La campaña no está en condición de guardar borradores. Solo lectura.</p>';

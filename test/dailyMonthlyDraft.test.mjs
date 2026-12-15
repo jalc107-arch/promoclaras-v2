@@ -42,3 +42,19 @@ test('Seguridad SQL: historia inmutable, exclusiva y sin habilitar ventas',()=>{
  assert.match(ddl,/sales_enabled=false/);
  assert.doesNotMatch(ddl,/UPDATE public\.(payments|orders|rifas|campaign_daily_draws)/);
 });
+test('Monthly cash accepts Colombian grouping and preserves the existing decimal format',async()=>{
+ for(const [amount,expected] of [['110.000',110000],['110000',110000],['12.500.000',12500000],['110.25',110.25]]){
+  const before=calls.length;
+  assert.equal((await request({major_kind:'money',description:'Premio mayor de prueba',amount})).code,303);
+  assert.equal(calls.length,before+1);
+  assert.equal(calls.at(-1).args.p_amount,expected);
+ }
+});
+test('Malformed grouping in a monthly cash prize does not save',async()=>{
+ const before=calls.length;
+ for(const amount of ['1.000.00','1.00.000','110,000','1.000.000.000.000']){
+  const r=await request({major_kind:'money',description:'Premio mayor de prueba',amount});
+  assert.equal(r.code,400);assert.match(r.path,/Monto COP/);
+ }
+ assert.equal(calls.length,before);
+});
