@@ -15547,7 +15547,7 @@ app.post("/admin/organizadores/:organizerId/aprobar", async (req, res) => {
   `${APP_BASE_URL}/organizers/login`
 );
 
-console.log("Resultado WhatsApp aprobación organizador:", JSON.stringify(whatsappResult, null, 2));
+console.log("Resultado WhatsApp aprobación organizador:", whatsappResult?.ok === true);
     
     return res.redirect("/admin/organizadores");
   } catch (error) {
@@ -15587,7 +15587,7 @@ app.post("/admin/organizadores/:organizerId/reenviar-aprobacion", async (req, re
 
     console.log(
       "Resultado reenvío WhatsApp aprobación organizador:",
-      JSON.stringify(whatsappResult, null, 2)
+      whatsappResult?.ok === true
     );
 
     res.setHeader("Content-Type", "text/html; charset=utf-8");
